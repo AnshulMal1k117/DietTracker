@@ -1,6 +1,34 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Data & Privacy";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="dt-prose-wrap">
+    <div class="dt-page-header">
+        <div>
+            <h1 class="dt-page-title">Data &amp; Privacy</h1>
+            <p class="dt-page-subtitle">How DietTracker stores and handles your meal log.</p>
+        </div>
+    </div>
+
+    <article class="dt-surface dt-prose-card">
+        <h2>Local-only storage</h2>
+        <p>DietTracker stores your meals and daily calorie goal in a single JSON file on this machine (<code>App_Data/meals.json</code>, or the path configured by <code>DietTracker:DataFilePath</code>). No account is required, and no nutrition data is sent to external servers or cloud databases.</p>
+
+        <h2>No tracking or third-party scripts</h2>
+        <p>The app includes zero analytics beacons, advertising trackers, or external font/CDN requests. All stylesheets and scripts are served locally from this application.</p>
+
+        <h2>Cookies</h2>
+        <p>DietTracker only uses standard ASP.NET Core antiforgery cookies to protect form submissions (logging meals, editing entries, updating your calorie goal, and deleting meals) from cross-site request forgery.</p>
+
+        <h2>Backing up or deleting your data</h2>
+        <ul>
+            <li>To back up your log, copy the local <code>meals.json</code> file to a safe location.</li>
+            <li>To remove individual entries, use the <strong>Delete</strong> control on the dashboard.</li>
+            <li>To clear everything, stop the app and remove <code>meals.json</code>; a fresh file is created automatically the next time you log a meal or change your goal.</li>
+        </ul>
+
+        <div class="dt-form-actions">
+            <a class="dt-btn dt-btn-secondary" asp-controller="Home" asp-action="Index">Back to Dashboard</a>
+        </div>
+    </article>
+</div>

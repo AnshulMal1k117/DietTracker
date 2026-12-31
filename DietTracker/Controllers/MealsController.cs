@@ -1,3 +1,4 @@
+using System.Globalization;
 using DietTracker.Models;
 using DietTracker.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -27,14 +28,15 @@ public class MealsController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Create(MealEntry entry)
     {
+        ValidateEntryExtras(entry);
         if (!ModelState.IsValid)
         {
             return View(entry);
         }
 
-        _mealStore.Add(entry);
-        TempData["StatusMessage"] = $"Logged \"{entry.Name.Trim()}\" ({entry.Calories} kcal).";
-        return RedirectToAction("Index", "Home", new { date = entry.Date.ToString("yyyy-MM-dd") });
+        MealEntry saved = _mealStore.Add(entry);
+        TempData["StatusMessage"] = $"Logged \"{saved.Name}\" ({saved.Calories:N0} kcal).";
+        return RedirectToDashboard(saved.Date);
     }
 
     [HttpGet]
@@ -58,6 +60,7 @@ public class MealsController : Controller
             return BadRequest();
         }
 
+        ValidateEntryExtras(entry);
         if (!ModelState.IsValid)
         {
             return View(entry);
@@ -69,20 +72,27 @@ public class MealsController : Controller
         }
 
         TempData["StatusMessage"] = $"Updated \"{entry.Name.Trim()}\".";
-        return RedirectToAction("Index", "Home", new { date = entry.Date.ToString("yyyy-MM-dd") });
+        return RedirectToDashboard(entry.Date);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Delete(Guid id, DateOnly? date)
     {
-        DateOnly targetDate = date ?? _mealStore.GetById(id)?.Date ?? DateOnly.FromDateTime(DateTime.Today);
+        MealEntry? existing = _mealStore.GetById(id);
+        DateOnly targetDate = date ?? existing?.Date ?? DateOnly.FromDateTime(DateTime.Today);
+
         if (_mealStore.Delete(id))
         {
-            TempData["StatusMessage"] = "Meal entry removed.";
+            string label = existing is not null ? $"\"{existing.Name}\"" : "Meal entry";
+            TempData["StatusMessage"] = $"Removed {label}.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] = "That meal entry could not be found or was already removed.";
         }
 
-        return RedirectToAction("Index", "Home", new { date = targetDate.ToString("yyyy-MM-dd") });
+        return RedirectToDashboard(targetDate);
     }
 
     [HttpPost]
@@ -93,12 +103,43 @@ public class MealsController : Controller
         if (dailyCalorieGoal is < JsonMealStore.MinCalorieGoal or > JsonMealStore.MaxCalorieGoal)
         {
             TempData["ErrorMessage"] =
-                $"Daily calorie goal must be between {JsonMealStore.MinCalorieGoal} and {JsonMealStore.MaxCalorieGoal} kcal.";
-            return RedirectToAction("Index", "Home", new { date = targetDate.ToString("yyyy-MM-dd") });
+                $"Daily calorie goal must be between {JsonMealStore.MinCalorieGoal:N0} and {JsonMealStore.MaxCalorieGoal:N0} kcal.";
+            return RedirectToDashboard(targetDate);
         }
 
         _mealStore.SetDailyCalorieGoal(dailyCalorieGoal);
         TempData["StatusMessage"] = $"Daily calorie goal updated to {dailyCalorieGoal:N0} kcal.";
-        return RedirectToAction("Index", "Home", new { date = targetDate.ToString("yyyy-MM-dd") });
+        return RedirectToDashboard(targetDate);
     }
+
+    private void ValidateEntryExtras(MealEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry.Name))
+        {
+            ModelState.AddModelError(nameof(entry.Name), "Please enter a meal name.");
+        }
+
+        if (!Enum.IsDefined(entry.MealType))
+        {
+            ModelState.AddModelError(nameof(entry.MealType), "Please choose a valid meal type.");
+        }
+
+        if (!double.IsFinite(entry.ProteinGrams))
+        {
+            ModelState.AddModelError(nameof(entry.ProteinGrams), "Protein must be a valid number.");
+        }
+
+        if (!double.IsFinite(entry.CarbsGrams))
+        {
+            ModelState.AddModelError(nameof(entry.CarbsGrams), "Carbs must be a valid number.");
+        }
+
+        if (!double.IsFinite(entry.FatGrams))
+        {
+            ModelState.AddModelError(nameof(entry.FatGrams), "Fat must be a valid number.");
+        }
+    }
+
+    private RedirectToActionResult RedirectToDashboard(DateOnly date) =>
+        RedirectToAction("Index", "Home", new { date = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
 }

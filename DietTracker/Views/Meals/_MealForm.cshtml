@@ -1,46 +1,67 @@
 @model MealEntry
 
-<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div asp-validation-summary="ModelOnly" class="dt-alert dt-alert-danger" role="alert"></div>
 
-<div class="row g-3">
-    <div class="col-md-6">
-        <label asp-for="Name" class="form-label"></label>
-        <input asp-for="Name" class="form-control" placeholder="e.g., Oatmeal with berries"/>
-        <span asp-validation-for="Name" class="text-danger small"></span>
+<div class="dt-form-grid">
+    <div class="dt-field">
+        <label asp-for="Name" class="dt-label"></label>
+        <input asp-for="Name" class="dt-input" placeholder="e.g., Greek yogurt with berries" maxlength="100" autocomplete="off"/>
+        <span asp-validation-for="Name" class="dt-field-error"></span>
     </div>
-    <div class="col-md-3">
-        <label asp-for="MealType" class="form-label"></label>
-        <select asp-for="MealType" asp-items="Html.GetEnumSelectList<MealType>()" class="form-select"></select>
-        <span asp-validation-for="MealType" class="text-danger small"></span>
+
+    <div class="dt-form-grid dt-form-grid-2">
+        <div class="dt-field">
+            <label asp-for="MealType" class="dt-label"></label>
+            <select asp-for="MealType" asp-items="Html.GetEnumSelectList<MealType>()" class="dt-select"></select>
+            <span asp-validation-for="MealType" class="dt-field-error"></span>
+        </div>
+        <div class="dt-field">
+            <label asp-for="Date" class="dt-label"></label>
+            <input asp-for="Date" type="date" class="dt-input dt-tabular"/>
+            <span asp-validation-for="Date" class="dt-field-error"></span>
+        </div>
     </div>
-    <div class="col-md-3">
-        <label asp-for="Date" class="form-label"></label>
-        <input asp-for="Date" type="date" class="form-control"/>
-        <span asp-validation-for="Date" class="text-danger small"></span>
+
+    <hr class="dt-form-divider"/>
+
+    <div class="dt-form-grid dt-form-grid-4">
+        <div class="dt-field">
+            <label asp-for="Calories" class="dt-label">Calories</label>
+            <div class="dt-input-group">
+                <input asp-for="Calories" type="number" min="0" max="10000" step="1" class="dt-input dt-tabular"/>
+                <span class="dt-input-suffix" aria-hidden="true">kcal</span>
+            </div>
+            <span asp-validation-for="Calories" class="dt-field-error"></span>
+        </div>
+        <div class="dt-field">
+            <label asp-for="ProteinGrams" class="dt-label">Protein</label>
+            <div class="dt-input-group">
+                <input asp-for="ProteinGrams" type="number" min="0" max="1000" step="0.1" class="dt-input dt-tabular"/>
+                <span class="dt-input-suffix" aria-hidden="true">g</span>
+            </div>
+            <span asp-validation-for="ProteinGrams" class="dt-field-error"></span>
+        </div>
+        <div class="dt-field">
+            <label asp-for="CarbsGrams" class="dt-label">Carbs</label>
+            <div class="dt-input-group">
+                <input asp-for="CarbsGrams" type="number" min="0" max="1000" step="0.1" class="dt-input dt-tabular"/>
+                <span class="dt-input-suffix" aria-hidden="true">g</span>
+            </div>
+            <span asp-validation-for="CarbsGrams" class="dt-field-error"></span>
+        </div>
+        <div class="dt-field">
+            <label asp-for="FatGrams" class="dt-label">Fat</label>
+            <div class="dt-input-group">
+                <input asp-for="FatGrams" type="number" min="0" max="1000" step="0.1" class="dt-input dt-tabular"/>
+                <span class="dt-input-suffix" aria-hidden="true">g</span>
+            </div>
+            <span asp-validation-for="FatGrams" class="dt-field-error"></span>
+        </div>
     </div>
-    <div class="col-md-3 col-6">
-        <label asp-for="Calories" class="form-label"></label>
-        <input asp-for="Calories" type="number" min="0" max="10000" class="form-control"/>
-        <span asp-validation-for="Calories" class="text-danger small"></span>
-    </div>
-    <div class="col-md-3 col-6">
-        <label asp-for="ProteinGrams" class="form-label"></label>
-        <input asp-for="ProteinGrams" type="number" min="0" max="1000" step="0.1" class="form-control"/>
-        <span asp-validation-for="ProteinGrams" class="text-danger small"></span>
-    </div>
-    <div class="col-md-3 col-6">
-        <label asp-for="CarbsGrams" class="form-label"></label>
-        <input asp-for="CarbsGrams" type="number" min="0" max="1000" step="0.1" class="form-control"/>
-        <span asp-validation-for="CarbsGrams" class="text-danger small"></span>
-    </div>
-    <div class="col-md-3 col-6">
-        <label asp-for="FatGrams" class="form-label"></label>
-        <input asp-for="FatGrams" type="number" min="0" max="1000" step="0.1" class="form-control"/>
-        <span asp-validation-for="FatGrams" class="text-danger small"></span>
-    </div>
-    <div class="col-12">
-        <label asp-for="Notes" class="form-label"></label>
-        <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Optional serving details or notes"></textarea>
-        <span asp-validation-for="Notes" class="text-danger small"></span>
+
+    <div class="dt-field">
+        <label asp-for="Notes" class="dt-label">Notes (optional)</label>
+        <textarea asp-for="Notes" class="dt-textarea" rows="3" maxlength="300" placeholder="Serving size, ingredients, or preparation details"></textarea>
+        <span asp-validation-for="Notes" class="dt-field-error"></span>
     </div>
 </div>

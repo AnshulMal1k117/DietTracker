@@ -1,163 +1,336 @@
-﻿@model DailySummaryViewModel
+﻿@using System.Globalization
+@model DailySummaryViewModel
 @{
     ViewData["Title"] = "Daily Dashboard";
-    var dateParam = Model.SelectedDate.ToString("yyyy-MM-dd");
-    var prevDate = Model.SelectedDate.AddDays(-1).ToString("yyyy-MM-dd");
-    var nextDate = Model.SelectedDate.AddDays(1).ToString("yyyy-MM-dd");
-    var today = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
-    var progressClass = Model.IsOverGoal ? "bg-danger" : "bg-success";
+    var dateParam = Model.SelectedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var prevDate = Model.SelectedDate.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var nextDate = Model.SelectedDate.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var today = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    bool isToday = dateParam == today;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div class="dt-page-header">
     <div>
-        <h1 class="h2 mb-1">Daily Nutrition Dashboard</h1>
-        <p class="text-muted mb-0">@Model.SelectedDate.ToString("dddd, MMM d, yyyy")</p>
+        <h1 class="dt-page-title">Daily Dashboard</h1>
+        <p class="dt-page-subtitle">@Model.SelectedDate.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture)</p>
     </div>
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        <a class="btn btn-outline-secondary btn-sm" asp-controller="Home" asp-action="Index" asp-route-date="@prevDate">&larr; Prev</a>
-        <form method="get" asp-controller="Home" asp-action="Index" class="d-flex align-items-center gap-2">
-            <input type="date" name="date" value="@dateParam" class="form-control form-control-sm" aria-label="Select date"/>
-            <button type="submit" class="btn btn-outline-primary btn-sm">Go</button>
-        </form>
-        <a class="btn btn-outline-secondary btn-sm" asp-controller="Home" asp-action="Index" asp-route-date="@today">Today</a>
-        <a class="btn btn-outline-secondary btn-sm" asp-controller="Home" asp-action="Index" asp-route-date="@nextDate">Next &rarr;</a>
-        <a class="btn btn-primary btn-sm ms-sm-2" asp-controller="Meals" asp-action="Create" asp-route-date="@dateParam">+ Log Meal</a>
+
+    <div class="dt-toolbar">
+        <div class="dt-date-nav" role="group" aria-label="Date navigation">
+            <a class="dt-btn dt-btn-ghost dt-btn-icon"
+               asp-controller="Home" asp-action="Index" asp-route-date="@prevDate"
+               aria-label="Previous day" title="Previous day">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+            </a>
+
+            <form method="get" asp-controller="Home" asp-action="Index" class="dt-date-form">
+                <input type="date" name="date" value="@dateParam" class="dt-date-input" aria-label="Select date" data-auto-submit="date"/>
+                <button type="submit" class="dt-btn dt-btn-ghost dt-btn-sm d-none" aria-label="Go to date">Go</button>
+            </form>
+
+            <a class="dt-btn dt-btn-ghost dt-btn-icon"
+               asp-controller="Home" asp-action="Index" asp-route-date="@nextDate"
+               aria-label="Next day" title="Next day">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"/>
+                </svg>
+            </a>
+
+            @if (!isToday)
+            {
+                <span class="dt-date-divider" aria-hidden="true"></span>
+                <a class="dt-btn dt-btn-ghost dt-btn-sm" asp-controller="Home" asp-action="Index" asp-route-date="@today">Today</a>
+            }
+        </div>
+
+        <a class="dt-btn dt-btn-primary" asp-controller="Meals" asp-action="Create" asp-route-date="@dateParam">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Log Meal</span>
+        </a>
     </div>
 </div>
 
 @if (TempData["StatusMessage"] is string statusMessage)
 {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @statusMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <div class="dt-alert dt-alert-success" role="status" aria-live="polite">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m8.5 12.5 2.4 2.4 4.6-4.8"/>
+        </svg>
+        <span class="dt-alert-text">@statusMessage</span>
+        <button type="button" class="dt-alert-close" data-dismiss-alert aria-label="Dismiss notification">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+        </button>
     </div>
 }
 @if (TempData["ErrorMessage"] is string errorMessage)
 {
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        @errorMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <div class="dt-alert dt-alert-danger" role="alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v4"/>
+            <circle cx="12" cy="16" r="0.6" fill="currentColor"/>
+        </svg>
+        <span class="dt-alert-text">@errorMessage</span>
+        <button type="button" class="dt-alert-close" data-dismiss-alert aria-label="Dismiss error">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+        </button>
     </div>
 }
 
-<div class="row g-3 mb-4">
-    <div class="col-md-3 col-6">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Calories</div>
-                <div class="h4 mb-0">@Model.TotalCalories.ToString("N0") kcal</div>
-                <div class="small @(Model.IsOverGoal ? "text-danger" : "text-muted")">
-                    @if (Model.IsOverGoal)
-                    {
-                        <span>@Math.Abs(Model.RemainingCalories).ToString("N0") kcal over goal</span>
-                    }
-                    else
-                    {
-                        <span>@Model.RemainingCalories.ToString("N0") kcal remaining</span>
-                    }
+<section class="dt-surface dt-kpi-panel" aria-label="Daily nutrition summary">
+    <div class="dt-kpi-grid">
+        <div class="dt-kpi-cell">
+            <div class="dt-kpi-label-row">
+                <span class="dt-kpi-label">Calories</span>
+                @if (Model.IsOverGoal)
+                {
+                    <span class="dt-status-pill dt-status-over dt-tabular">@Math.Abs(Model.RemainingCalories).ToString("N0") kcal over</span>
+                }
+                else
+                {
+                    <span class="dt-status-pill dt-status-on-track dt-tabular">@Model.RemainingCalories.ToString("N0") kcal left</span>
+                }
+            </div>
+
+            <div class="dt-kpi-value-row">
+                <span class="dt-kpi-primary dt-tabular">@Model.TotalCalories.ToString("N0")</span>
+                <span class="dt-kpi-unit dt-tabular">/ @Model.DailyCalorieGoal.ToString("N0") kcal</span>
+            </div>
+
+            <div class="dt-progress-track"
+                 role="progressbar"
+                 aria-label="Daily calorie goal progress"
+                 aria-valuenow="@Model.RawProgressPercent"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 aria-valuetext="@Model.TotalCalories of @Model.DailyCalorieGoal kilocalories (@Model.RawProgressPercent percent)">
+                <div class="dt-progress-fill @(Model.IsOverGoal ? "is-over" : "")" style="width: @Model.ProgressPercent%;"></div>
+            </div>
+        </div>
+
+        <div class="dt-kpi-cell">
+            <div class="dt-kpi-label-row">
+                <span class="dt-kpi-label">
+                    <span class="dt-dot dt-dot-protein" aria-hidden="true"></span>
+                    Protein
+                </span>
+            </div>
+            <div class="dt-kpi-value-row">
+                <span class="dt-kpi-value dt-tabular">@Model.TotalProtein.ToString("0.#")</span>
+                <span class="dt-kpi-unit">g</span>
+            </div>
+            <div class="dt-kpi-meta dt-tabular">@Model.ProteinPercent% of macro kcal</div>
+            <div class="dt-macro-track" aria-hidden="true">
+                <div class="dt-macro-fill dt-macro-fill-protein" style="width: @Model.ProteinPercent%;"></div>
+            </div>
+        </div>
+
+        <div class="dt-kpi-cell">
+            <div class="dt-kpi-label-row">
+                <span class="dt-kpi-label">
+                    <span class="dt-dot dt-dot-carbs" aria-hidden="true"></span>
+                    Carbs
+                </span>
+            </div>
+            <div class="dt-kpi-value-row">
+                <span class="dt-kpi-value dt-tabular">@Model.TotalCarbs.ToString("0.#")</span>
+                <span class="dt-kpi-unit">g</span>
+            </div>
+            <div class="dt-kpi-meta dt-tabular">@Model.CarbsPercent% of macro kcal</div>
+            <div class="dt-macro-track" aria-hidden="true">
+                <div class="dt-macro-fill dt-macro-fill-carbs" style="width: @Model.CarbsPercent%;"></div>
+            </div>
+        </div>
+
+        <div class="dt-kpi-cell">
+            <div class="dt-kpi-label-row">
+                <span class="dt-kpi-label">
+                    <span class="dt-dot dt-dot-fat" aria-hidden="true"></span>
+                    Fat
+                </span>
+            </div>
+            <div class="dt-kpi-value-row">
+                <span class="dt-kpi-value dt-tabular">@Model.TotalFat.ToString("0.#")</span>
+                <span class="dt-kpi-unit">g</span>
+            </div>
+            <div class="dt-kpi-meta dt-tabular">@Model.FatPercent% of macro kcal</div>
+            <div class="dt-macro-track" aria-hidden="true">
+                <div class="dt-macro-fill dt-macro-fill-fat" style="width: @Model.FatPercent%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dt-kpi-footer">
+        <div class="dt-goal-summary">
+            <span>Daily goal: <strong class="dt-tabular">@Model.DailyCalorieGoal.ToString("N0") kcal</strong> (<span class="dt-tabular">@Model.RawProgressPercent%</span>)</span>
+
+            <details class="dt-goal-editor">
+                <summary>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9"/>
+                        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+                    </svg>
+                    <span>Edit goal</span>
+                </summary>
+                <form method="post" asp-controller="Meals" asp-action="UpdateGoal" class="dt-goal-form">
+                    <input type="hidden" name="date" value="@dateParam"/>
+                    <label for="dailyCalorieGoal" class="visually-hidden">Daily calorie goal in kilocalories</label>
+                    <input id="dailyCalorieGoal" name="dailyCalorieGoal" type="number" min="500" max="10000" step="50"
+                           value="@Model.DailyCalorieGoal" class="dt-input dt-input-sm dt-tabular" required/>
+                    <button type="submit" class="dt-btn dt-btn-primary dt-btn-sm">Save</button>
+                </form>
+            </details>
+        </div>
+
+        @if (Model.TotalMacroCalories > 0)
+        {
+            <div class="dt-split-bar-wrap" aria-label="Macro calorie breakdown">
+                <div class="dt-split-bar" aria-hidden="true">
+                    <div class="dt-split-seg dt-split-seg-protein" style="width: @Model.ProteinPercent%;"></div>
+                    <div class="dt-split-seg dt-split-seg-carbs" style="width: @Model.CarbsPercent%;"></div>
+                    <div class="dt-split-seg dt-split-seg-fat" style="width: @Model.FatPercent%;"></div>
                 </div>
+                <span class="dt-split-legend dt-tabular">P @Model.ProteinPercent% · C @Model.CarbsPercent% · F @Model.FatPercent%</span>
             </div>
-        </div>
+        }
     </div>
-    <div class="col-md-3 col-6">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Protein</div>
-                <div class="h4 mb-0">@Model.TotalProtein.ToString("0.#") g</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 col-6">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Carbs</div>
-                <div class="h4 mb-0">@Model.TotalCarbs.ToString("0.#") g</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 col-6">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <div class="text-muted small">Fat</div>
-                <div class="h4 mb-0">@Model.TotalFat.ToString("0.#") g</div>
-            </div>
-        </div>
-    </div>
-</div>
+</section>
 
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <strong>Daily Calorie Goal: @Model.DailyCalorieGoal.ToString("N0") kcal (@Model.ProgressPercent%)</strong>
-            <form method="post" asp-controller="Meals" asp-action="UpdateGoal" class="d-flex align-items-center gap-2">
-                <input type="hidden" name="date" value="@dateParam"/>
-                <label for="dailyCalorieGoal" class="small text-muted mb-0">Goal (kcal)</label>
-                <input id="dailyCalorieGoal" name="dailyCalorieGoal" type="number" min="500" max="10000" step="50"
-                       value="@Model.DailyCalorieGoal" class="form-control form-control-sm" style="width: 110px;"/>
-                <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
-            </form>
+<section class="dt-surface" aria-label="Logged meals">
+    <div class="dt-section-header">
+        <div class="dt-section-title-group">
+            <h2 class="dt-section-title">Meals</h2>
+            <span class="dt-count-pill dt-tabular">@Model.Meals.Count</span>
         </div>
-        <div class="progress" style="height: 16px;" role="progressbar" aria-valuenow="@Model.ProgressPercent" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-bar @progressClass" style="width: @Model.ProgressPercent%;">
-                @Model.TotalCalories.ToString("N0") / @Model.DailyCalorieGoal.ToString("N0")
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="card shadow-sm">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <h2 class="h5 mb-0">Meals Logged (@Model.Meals.Count)</h2>
+        @if (Model.Meals.Count > 0)
+        {
+            <div class="dt-filter-bar" role="group" aria-label="Filter meals by type">
+                <button type="button" class="dt-filter-pill is-active" data-meal-filter="all" aria-pressed="true">All</button>
+                @foreach (var mealType in Enum.GetValues<MealType>())
+                {
+                    <button type="button" class="dt-filter-pill" data-meal-filter="@mealType.ToString()" aria-pressed="false">@mealType</button>
+                }
+            </div>
+        }
     </div>
+
     @if (Model.Meals.Count == 0)
     {
-        <div class="card-body text-center py-5 text-muted">
-            <p class="mb-3">No meals logged for @Model.SelectedDate.ToString("MMM d, yyyy").</p>
-            <a class="btn btn-primary" asp-controller="Meals" asp-action="Create" asp-route-date="@dateParam">Log Your First Meal</a>
+        <div class="dt-empty-state">
+            <div class="dt-empty-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+                    <path d="M7 2v20"/>
+                    <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                </svg>
+            </div>
+            <h3 class="dt-empty-title">No meals logged for @Model.SelectedDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)</h3>
+            <p class="dt-empty-desc">Record breakfast, lunch, dinner, or a snack to track your calorie budget and macro split for the day.</p>
+            <a class="dt-btn dt-btn-primary" asp-controller="Meals" asp-action="Create" asp-route-date="@dateParam">Log first meal</a>
         </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                <tr>
-                    <th>Type</th>
-                    <th>Meal</th>
-                    <th class="text-end">Calories</th>
-                    <th class="text-end">Protein</th>
-                    <th class="text-end">Carbs</th>
-                    <th class="text-end">Fat</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var meal in Model.Meals)
-                {
-                    <tr>
-                        <td><span class="badge text-bg-light border">@meal.MealType</span></td>
-                        <td>
-                            <div class="fw-semibold">@meal.Name</div>
-                            @if (!string.IsNullOrWhiteSpace(meal.Notes))
-                            {
-                                <div class="small text-muted">@meal.Notes</div>
-                            }
-                        </td>
-                        <td class="text-end">@meal.Calories.ToString("N0") kcal</td>
-                        <td class="text-end">@meal.ProteinGrams.ToString("0.#") g</td>
-                        <td class="text-end">@meal.CarbsGrams.ToString("0.#") g</td>
-                        <td class="text-end">@meal.FatGrams.ToString("0.#") g</td>
-                        <td class="text-end text-nowrap">
-                            <a class="btn btn-outline-secondary btn-sm" asp-controller="Meals" asp-action="Edit" asp-route-id="@meal.Id">Edit</a>
-                            <form method="post" asp-controller="Meals" asp-action="Delete" asp-route-id="@meal.Id" class="d-inline">
-                                <input type="hidden" name="date" value="@dateParam"/>
-                                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+        @foreach (var group in Model.GroupedMeals)
+        {
+            <div class="dt-meal-group" data-meal-group="@group.MealType">
+                <div class="dt-group-header">
+                    <span class="dt-group-title">
+                        @switch (group.MealType)
+                        {
+                            case MealType.Breakfast:
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 2v4M4.93 10.93l1.41 1.41M2 18h20M20.07 10.93l-1.41 1.41M17 18a5 5 0 0 0-10 0"/>
+                                </svg>
+                                break;
+                            case MealType.Lunch:
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="4"/>
+                                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                                </svg>
+                                break;
+                            case MealType.Dinner:
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                                </svg>
+                                break;
+                            default:
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/>
+                                    <path d="M10 2c1 .5 2 2 2 5"/>
+                                </svg>
+                                break;
+                        }
+                        <span>@group.MealType</span>
+                        <span class="dt-count-pill dt-tabular">@group.Meals.Count</span>
+                    </span>
+                    <span class="dt-group-total dt-tabular">
+                        <strong>@group.TotalCalories.ToString("N0") kcal</strong>
+                        · @group.TotalProtein.ToString("0.#")g P · @group.TotalCarbs.ToString("0.#")g C · @group.TotalFat.ToString("0.#")g F
+                    </span>
+                </div>
+
+                <ul class="dt-meal-list">
+                    @foreach (var meal in group.Meals)
+                    {
+                        <li class="dt-meal-row">
+                            <div class="dt-meal-info">
+                                <div class="dt-meal-name">@meal.Name</div>
+                                @if (!string.IsNullOrWhiteSpace(meal.Notes))
+                                {
+                                    <div class="dt-meal-notes">@meal.Notes</div>
+                                }
+                            </div>
+
+                            <div class="dt-meal-stats dt-tabular">
+                                <span class="dt-stat-cal">@meal.Calories.ToString("N0") kcal</span>
+                                <span class="dt-stat-macros">
+                                    <span class="dt-macro-chip"><span class="dt-macro-key dt-macro-key-p">P</span> @meal.ProteinGrams.ToString("0.#")g</span>
+                                    <span class="dt-macro-chip"><span class="dt-macro-key dt-macro-key-c">C</span> @meal.CarbsGrams.ToString("0.#")g</span>
+                                    <span class="dt-macro-chip"><span class="dt-macro-key dt-macro-key-f">F</span> @meal.FatGrams.ToString("0.#")g</span>
+                                </span>
+                            </div>
+
+                            <div class="dt-meal-actions">
+                                <a class="dt-btn dt-btn-ghost dt-btn-sm"
+                                   asp-controller="Meals" asp-action="Edit" asp-route-id="@meal.Id"
+                                   aria-label="Edit @meal.Name">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 20h9"/>
+                                        <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>
+                                    </svg>
+                                    <span>Edit</span>
+                                </a>
+                                <form method="post" asp-controller="Meals" asp-action="Delete" asp-route-id="@meal.Id" class="d-inline">
+                                    <input type="hidden" name="date" value="@dateParam"/>
+                                    <button type="submit" class="dt-btn dt-btn-danger-ghost dt-btn-sm" aria-label="Delete @meal.Name">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M3 6h18"/>
+                                            <path d="M8 6V4h8v2"/>
+                                            <path d="M19 6l-1 14H6L5 6"/>
+                                        </svg>
+                                        <span>Delete</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <div class="dt-empty-filter" data-filter-empty role="status">
+            No meals match the selected category for this day.
         </div>
     }
-</div>
+</section>

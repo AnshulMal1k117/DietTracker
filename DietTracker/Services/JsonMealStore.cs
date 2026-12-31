@@ -54,14 +54,11 @@ public sealed class JsonMealStore : IMealStore
     public MealEntry Add(MealEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
+        ValidateEntry(entry);
 
         lock (_sync)
         {
-            var stored = Clone(entry);
-            stored.Id = entry.Id == Guid.Empty ? Guid.NewGuid() : entry.Id;
-            stored.Name = stored.Name.Trim();
-            stored.Notes = string.IsNullOrWhiteSpace(stored.Notes) ? null : stored.Notes.Trim();
-
+            var stored = Normalize(entry, entry.Id == Guid.Empty ? Guid.NewGuid() : entry.Id);
             _data.Meals.Add(stored);
             SaveToDisk();
             return Clone(stored);
@@ -71,6 +68,7 @@ public sealed class JsonMealStore : IMealStore
     public bool Update(MealEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
+        ValidateEntry(entry);
 
         lock (_sync)
         {
@@ -80,11 +78,7 @@ public sealed class JsonMealStore : IMealStore
                 return false;
             }
 
-            var updated = Clone(entry);
-            updated.Name = updated.Name.Trim();
-            updated.Notes = string.IsNullOrWhiteSpace(updated.Notes) ? null : updated.Notes.Trim();
-
-            _data.Meals[index] = updated;
+            _data.Meals[index] = Normalize(entry, entry.Id);
             SaveToDisk();
             return true;
         }
@@ -175,7 +169,23 @@ public sealed class JsonMealStore : IMealStore
         snapshot.DailyCalorieGoal = snapshot.DailyCalorieGoal is >= MinCalorieGoal and <= MaxCalorieGoal
             ? snapshot.DailyCalorieGoal
             : DefaultDailyCalorieGoal;
-        snapshot.Meals ??= new List<MealEntry>();
+
+        snapshot.Meals = (snapshot.Meals ?? new List<MealEntry>())
+            .Where(m => m is not null && !string.IsNullOrWhiteSpace(m.Name))
+            .Select(m => new MealEntry
+            {
+                Id = m.Id == Guid.Empty ? Guid.NewGuid() : m.Id,
+                Name = m.Name.Trim(),
+                MealType = Enum.IsDefined(m.MealType) ? m.MealType : MealType.Snack,
+                Date = m.Date,
+                Calories = Math.Clamp(m.Calories, 0, 10000),
+                ProteinGrams = SanitizeMacro(m.ProteinGrams),
+                CarbsGrams = SanitizeMacro(m.CarbsGrams),
+                FatGrams = SanitizeMacro(m.FatGrams),
+                Notes = string.IsNullOrWhiteSpace(m.Notes) ? null : m.Notes.Trim()
+            })
+            .ToList();
+
         return snapshot;
     }
 
@@ -192,6 +202,47 @@ public sealed class JsonMealStore : IMealStore
         File.WriteAllText(tempPath, json);
         File.Move(tempPath, _filePath, overwrite: true);
     }
+
+    private static void ValidateEntry(MealEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry.Name))
+        {
+            throw new ArgumentException("Meal name cannot be empty.", nameof(entry));
+        }
+
+        if (entry.Calories is < 0 or > 10000)
+        {
+            throw new ArgumentOutOfRangeException(nameof(entry), "Calories must be between 0 and 10,000.");
+        }
+
+        ValidateMacro(entry.ProteinGrams, "Protein");
+        ValidateMacro(entry.CarbsGrams, "Carbs");
+        ValidateMacro(entry.FatGrams, "Fat");
+    }
+
+    private static void ValidateMacro(double value, string name)
+    {
+        if (!double.IsFinite(value) || value is < 0 or > 1000)
+        {
+            throw new ArgumentOutOfRangeException(name, $"{name} must be between 0 and 1,000 g.");
+        }
+    }
+
+    private static double SanitizeMacro(double value) =>
+        double.IsFinite(value) ? Math.Clamp(Math.Round(value, 1), 0, 1000) : 0;
+
+    private static MealEntry Normalize(MealEntry entry, Guid id) => new()
+    {
+        Id = id,
+        Name = entry.Name.Trim(),
+        MealType = Enum.IsDefined(entry.MealType) ? entry.MealType : MealType.Snack,
+        Date = entry.Date,
+        Calories = entry.Calories,
+        ProteinGrams = Math.Round(entry.ProteinGrams, 1),
+        CarbsGrams = Math.Round(entry.CarbsGrams, 1),
+        FatGrams = Math.Round(entry.FatGrams, 1),
+        Notes = string.IsNullOrWhiteSpace(entry.Notes) ? null : entry.Notes.Trim()
+    };
 
     private static MealEntry Clone(MealEntry entry) => new()
     {

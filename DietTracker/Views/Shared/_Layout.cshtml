@@ -1,50 +1,78 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    bool isDashboard = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) &&
+                       string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
+    bool isLogMeal = string.Equals(currentController, "Meals", StringComparison.OrdinalIgnoreCase) &&
+                     string.Equals(currentAction, "Create", StringComparison.OrdinalIgnoreCase);
+    bool isPrivacy = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) &&
+                     string.Equals(currentAction, "Privacy", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>@ViewData["Title"] - DietTracker</title>
+    <title>@ViewData["Title"] · DietTracker</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/DietTracker.styles.css" asp-append-version="true"/>
 </head>
-<body>
-<header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-        <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">DietTracker</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Meals" asp-action="Create">Log Meal</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-</header>
-<div class="container">
-    <main role="main" class="pb-3">
-        @RenderBody()
-    </main>
-</div>
+<body class="dt-body">
+<a class="dt-skip-link" href="#main-content">Skip to content</a>
 
-<footer class="border-top footer text-muted">
-    <div class="container">
-        &copy; 2026 - DietTracker - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+<header class="dt-header">
+    <div class="dt-container dt-header-inner">
+        <a class="dt-brand" asp-area="" asp-controller="Home" asp-action="Index">
+            <span class="dt-brand-mark" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+            </span>
+            <span class="dt-brand-name">DietTracker</span>
+        </a>
+
+        <nav class="dt-nav" aria-label="Primary">
+            <a class="dt-nav-link @(isDashboard ? "is-active" : "")"
+               aria-current="@(isDashboard ? "page" : null)"
+               asp-area="" asp-controller="Home" asp-action="Index">Dashboard</a>
+            <a class="dt-nav-link @(isLogMeal ? "is-active" : "")"
+               aria-current="@(isLogMeal ? "page" : null)"
+               asp-area="" asp-controller="Meals" asp-action="Create">Log Meal</a>
+            <a class="dt-nav-link @(isPrivacy ? "is-active" : "")"
+               aria-current="@(isPrivacy ? "page" : null)"
+               asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </nav>
+
+        <div class="dt-header-actions">
+            <a class="dt-btn dt-btn-primary dt-btn-sm" asp-area="" asp-controller="Meals" asp-action="Create">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                <span>Log Meal</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main id="main-content" class="dt-main" role="main">
+    <div class="dt-container">
+        @RenderBody()
+    </div>
+</main>
+
+<footer class="dt-footer">
+    <div class="dt-container dt-footer-inner">
+        <span>DietTracker</span>
+        <span class="dt-footer-sep" aria-hidden="true"></span>
+        <span>Local JSON nutrition log</span>
+        <span class="dt-footer-spacer"></span>
+        <a class="dt-footer-link" asp-area="" asp-controller="Home" asp-action="Privacy">Data &amp; Privacy</a>
     </div>
 </footer>
+
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>

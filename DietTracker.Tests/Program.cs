@@ -215,6 +215,55 @@ RunTest("HomeController and MealsController handle create, edit, goal, and delet
     }
 });
 
+RunTest("JsonMealStore rejects negative values and DailySummary calculates macro splits", () =>
+{
+    string path = NewTempFile();
+    try
+    {
+        var date = new DateOnly(2026, 4, 15);
+        var store = new JsonMealStore(path);
+
+        bool threwNegative = false;
+        try
+        {
+            store.Add(new MealEntry { Name = "Bad", Date = date, Calories = -10 });
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            threwNegative = true;
+        }
+        AssertTrue(threwNegative, "Negative calories should throw");
+
+        store.SetDailyCalorieGoal(1000);
+        store.Add(new MealEntry
+        {
+            Name = "Steak Bowl",
+            MealType = MealType.Dinner,
+            Date = date,
+            Calories = 1200,
+            ProteinGrams = 50,
+            CarbsGrams = 50,
+            FatGrams = 20
+        });
+
+        DailySummaryViewModel summary = store.BuildDailySummary(date);
+        AssertEqual(120, summary.RawProgressPercent, "Raw progress percent should reflect over-goal value");
+        AssertEqual(100, summary.ProgressPercent, "Clamped progress percent should cap at 100");
+        AssertEqual(100, summary.ProteinPercent + summary.CarbsPercent + summary.FatPercent, "Macro percents should sum to 100");
+        AssertEqual(1, summary.GroupedMeals.Count, "Should group meals by MealType");
+        AssertEqual(MealType.Dinner, summary.GroupedMeals[0].MealType, "Group meal type mismatch");
+
+        var meals = new MealsController(store) { TempData = CreateTempData() };
+        var missingDelete = meals.Delete(Guid.NewGuid(), date) as RedirectToActionResult;
+        AssertTrue(missingDelete is not null, "Deleting missing meal should redirect");
+        AssertTrue(meals.TempData["ErrorMessage"] is string, "Deleting missing meal should report an error message");
+    }
+    finally
+    {
+        CleanupTempFile(path);
+    }
+});
+
 Console.WriteLine($"All {passed} tests passed.");
 
 sealed class StubTempDataProvider : ITempDataProvider
