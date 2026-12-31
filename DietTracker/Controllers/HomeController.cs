@@ -1,14 +1,24 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using DietTracker.Models;
+using DietTracker.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace DietTracker.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IMealStore _mealStore;
+
+    public HomeController(IMealStore mealStore)
     {
-        return View();
+        _mealStore = mealStore;
+    }
+
+    public IActionResult Index(DateOnly? date)
+    {
+        DateOnly selectedDate = date ?? DateOnly.FromDateTime(DateTime.Today);
+        DailySummaryViewModel summary = _mealStore.BuildDailySummary(selectedDate);
+        return View(summary);
     }
 
     public IActionResult Privacy()

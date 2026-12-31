@@ -1,0 +1,46 @@
+@model MealEntry
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="e.g., Oatmeal with berries"/>
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="MealType" class="form-label"></label>
+        <select asp-for="MealType" asp-items="Html.GetEnumSelectList<MealType>()" class="form-select"></select>
+        <span asp-validation-for="MealType" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" type="date" class="form-control"/>
+        <span asp-validation-for="Date" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 col-6">
+        <label asp-for="Calories" class="form-label"></label>
+        <input asp-for="Calories" type="number" min="0" max="10000" class="form-control"/>
+        <span asp-validation-for="Calories" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 col-6">
+        <label asp-for="ProteinGrams" class="form-label"></label>
+        <input asp-for="ProteinGrams" type="number" min="0" max="1000" step="0.1" class="form-control"/>
+        <span asp-validation-for="ProteinGrams" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 col-6">
+        <label asp-for="CarbsGrams" class="form-label"></label>
+        <input asp-for="CarbsGrams" type="number" min="0" max="1000" step="0.1" class="form-control"/>
+        <span asp-validation-for="CarbsGrams" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 col-6">
+        <label asp-for="FatGrams" class="form-label"></label>
+        <input asp-for="FatGrams" type="number" min="0" max="1000" step="0.1" class="form-control"/>
+        <span asp-validation-for="FatGrams" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Optional serving details or notes"></textarea>
+        <span asp-validation-for="Notes" class="text-danger small"></span>
+    </div>
+</div>

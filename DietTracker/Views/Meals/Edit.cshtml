@@ -1,0 +1,25 @@
+@model MealEntry
+@{
+    ViewData["Title"] = "Edit Meal";
+}
+
+<div class="card shadow-sm mx-auto" style="max-width: 820px;">
+    <div class="card-header bg-white">
+        <h1 class="h4 mb-0">Edit Meal</h1>
+    </div>
+    <div class="card-body">
+        <form method="post" asp-controller="Meals" asp-action="Edit" asp-route-id="@Model.Id">
+            <input type="hidden" asp-for="Id"/>
+            <partial name="_MealForm" model="Model"/>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Update Meal</button>
+                <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index"
+                   asp-route-date="@Model.Date.ToString("yyyy-MM-dd")">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"/>
+}

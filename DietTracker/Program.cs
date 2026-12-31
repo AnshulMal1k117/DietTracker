@@ -1,7 +1,22 @@
+using DietTracker.Services;
+using Microsoft.AspNetCore.DataProtection;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+string dataFilePath = builder.Configuration["DietTracker:DataFilePath"]
+    ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "meals.json");
+
+builder.Services.AddSingleton<IMealStore>(_ => new JsonMealStore(dataFilePath));
+
+string? keysPath = builder.Configuration["DietTracker:DataProtectionKeysPath"];
+if (!string.IsNullOrWhiteSpace(keysPath))
+{
+    builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+}
 
 var app = builder.Build();
 
@@ -24,6 +39,5 @@ app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
